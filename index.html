@@ -1,486 +1,590 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rubik Timer - 2x2, 3x3, 4x4</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            user-select: none;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            overflow: hidden;
-        }
-
-        h1 {
-            font-size: 1.8rem;
-            margin-bottom: 10px;
-            color: #e94560;
-            text-shadow: 0 0 20px rgba(233, 69, 96, 0.5);
-            letter-spacing: 2px;
-        }
-
-        .container {
-            text-align: center;
-            padding: 30px;
-        }
-
-        .puzzle-selector {
-            display: flex;
-            gap: 15px;
-            justify-content: center;
-            margin-bottom: 30px;
-            flex-wrap: wrap;
-        }
-
-        .puzzle-btn {
-            padding: 10px 25px;
-            border: 2px solid #e94560;
-            background: transparent;
-            color: #fff;
-            font-size: 1.1rem;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            letter-spacing: 1px;
-        }
-
-        .puzzle-btn:hover {
-            background: rgba(233, 69, 96, 0.2);
-        }
-
-        .puzzle-btn.active {
-            background: #e94560;
-            box-shadow: 0 0 20px rgba(233, 69, 96, 0.6);
-        }
-
-        .timer-display {
-            font-size: 6rem;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            color: #fff;
-            text-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
-            margin: 20px 0;
-            transition: color 0.2s;
-            cursor: pointer;
-            letter-spacing: 3px;
-        }
-
-        .timer-display.ready {
-            color: #00ff88;
-            text-shadow: 0 0 40px rgba(0, 255, 136, 0.6);
-        }
-
-        .timer-display.running {
-            color: #ffdd00;
-            text-shadow: 0 0 40px rgba(255, 221, 0, 0.5);
-        }
-
-        .timer-display.stopped {
-            color: #fff;
-        }
-
-        .hint {
-            font-size: 1rem;
-            color: #8899aa;
-            margin-top: 10px;
-        }
-
-        .stats {
-            margin-top: 30px;
-            display: flex;
-            gap: 40px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .stat-item {
-            text-align: center;
-        }
-
-        .stat-label {
-            font-size: 0.85rem;
-            color: #8899aa;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .stat-value {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: #e94560;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .history {
-            margin-top: 30px;
-            max-height: 150px;
-            overflow-y: auto;
-            width: 300px;
-        }
-
-        .history-title {
-            font-size: 0.9rem;
-            color: #8899aa;
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .history-list {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .history-item {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-size: 1rem;
-            font-variant-numeric: tabular-nums;
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .history-item .puzzle-tag {
-            color: #e94560;
-            font-size: 0.8rem;
-            font-weight: bold;
-        }
-
-        .history::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .history::-webkit-scrollbar-thumb {
-            background: #e94560;
-            border-radius: 3px;
-        }
-
-        .reset-btn {
-            margin-top: 20px;
-            padding: 8px 20px;
-            border: 1px solid #555;
-            background: transparent;
-            color: #8899aa;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            transition: all 0.3s;
-        }
-
-        .reset-btn:hover {
-            border-color: #e94560;
-            color: #e94560;
-        }
-
-        @media (max-width: 600px) {
-            .timer-display { font-size: 3.5rem; }
-            h1 { font-size: 1.3rem; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rubik Timer Pro Max</title>
+<style>
+  :root{--bg:#1a1a2e;--panel:rgba(255,255,255,0.06);--accent:#e94560;--text:#fff;--muted:#8899aa;--green:#00ff88;--yellow:#ffdd00;--orange:#ff8800}
+  *{margin:0;padding:0;box-sizing:border-box;user-select:none;font-family:system-ui,sans-serif}
+  body{background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);min-height:100vh;color:var(--text);display:flex;flex-direction:column;align-items:center;padding:10px;overflow-x:hidden}
+  body.fullscreen{position:fixed;inset:0;z-index:1000}
+  h1{font-size:1.4rem;color:var(--accent);letter-spacing:2px;margin-bottom:6px}
+  .toolbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:8px}
+  .btn{padding:6px 12px;border:2px solid var(--accent);background:transparent;color:var(--text);font-weight:bold;border-radius:6px;cursor:pointer;transition:.15s;font-size:.78rem}
+  .btn:hover{background:rgba(233,69,96,.2)}
+  .btn.active{background:var(--accent);box-shadow:0 0 12px rgba(233,69,96,.5)}
+  .btn.small{padding:4px 8px;font-size:.7rem}
+  .panel{background:var(--panel);border-radius:10px;padding:10px;margin-bottom:8px;width:100%;max-width:700px}
+  .scramble{font-family:monospace;font-size:.95rem;text-align:center;color:var(--accent);word-break:break-word;line-height:1.4;min-height:2em}
+  .timer-display{font-size:4.5rem;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;margin:5px 0;letter-spacing:2px;cursor:pointer;transition:color .12s,transform .08s}
+  .timer-display.ready{color:var(--green);text-shadow:0 0 40px rgba(0,255,136,.7);transform:scale(1.03)}
+  .timer-display.running{color:var(--yellow);text-shadow:0 0 40px rgba(255,221,0,.6)}
+  .timer-display.inspection{color:var(--orange);text-shadow:0 0 40px rgba(255,136,0,.6)}
+  .timer-display.hidden-timer{color:var(--muted);font-size:2.5rem}
+  .hint{text-align:center;color:var(--muted);font-size:.72rem;margin-top:4px}
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px}
+  .stat{text-align:center;background:var(--panel);padding:6px;border-radius:6px}
+  .stat-label{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .stat-value{font-size:.9rem;font-weight:bold;color:var(--accent);font-variant-numeric:tabular-nums}
+  canvas#chart{width:100%;max-width:700px;height:110px;background:var(--panel);border-radius:10px;margin-bottom:8px}
+  .history{max-height:140px;overflow-y:auto;width:100%;max-width:700px}
+  .history-item{background:var(--panel);padding:5px 8px;border-radius:5px;margin-bottom:3px;display:flex;justify-content:space-between;align-items:center;font-variant-numeric:tabular-nums;font-size:.82rem;gap:4px;flex-wrap:wrap}
+  .penalty-btn{padding:1px 5px;font-size:.62rem;border:1px solid var(--muted);background:transparent;color:var(--muted);border-radius:3px;cursor:pointer}
+  .penalty-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .row{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+  #confettiCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+  .heatmap{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+  .heatmap-day{width:14px;height:14px;border-radius:2px;background:rgba(255,255,255,.06)}
+  .heatmap-day.l1{background:rgba(233,69,96,.3)}.heatmap-day.l2{background:rgba(233,69,96,.6)}.heatmap-day.l3{background:var(--accent)}
+  .input-group{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:6px}
+  .input-group input{padding:5px 8px;border-radius:5px;border:1px solid var(--muted);background:var(--panel);color:var(--text);font-size:.8rem;width:100px}
+  .input-group select{padding:5px;border-radius:5px;border:1px solid var(--muted);background:var(--panel);color:var(--text);font-size:.8rem}
+  .badge{display:inline-block;padding:1px 6px;border-radius:4px;font-size:.62rem;font-weight:bold;margin-left:4px}
+  .badge-oh{background:#00aaff;color:#fff}.badge-bld{background:#aa00ff;color:#fff}
+  .streak{font-size:.8rem;color:var(--green);font-weight:bold}
+  @media(max-width:600px){.timer-display{font-size:2.8rem}.stat-value{font-size:.78rem}.stat-label{font-size:.5rem}}
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>⏱ RUBIK TIMER</h1>
+<h1>⏱ RUBIK TIMER PRO MAX</h1>
+<canvas id="confettiCanvas"></canvas>
 
-        <div class="puzzle-selector">
-            <button class="puzzle-btn active" data-puzzle="2x2">2x2</button>
-            <button class="puzzle-btn" data-puzzle="3x3">3x3</button>
-            <button class="puzzle-btn" data-puzzle="4x4">4x4</button>
-        </div>
+<div class="toolbar">
+  <button class="btn puzzle-btn active" data-puzzle="2x2">2x2</button>
+  <button class="btn puzzle-btn" data-puzzle="3x3">3x3</button>
+  <button class="btn puzzle-btn" data-puzzle="4x4">4x4</button>
+  <button class="btn small" id="addPuzzleBtn">+ Custom</button>
+  <button class="btn small" id="fullscreenBtn">⛶ Full</button>
+</div>
 
-        <div class="timer-display stopped" id="timer">0.000</div>
-        <div class="hint">Giữ <b>Space</b> để sẵn sàng → Thả ra để bắt đầu → Nhấn <b>Space</b> để dừng</div>
+<div class="panel">
+  <div class="scramble" id="scramble">Nhấn "Scramble" để bắt đầu</div>
+  <div class="row">
+    <button class="btn small" id="scrambleBtn">🔄 Scramble (S)</button>
+    <button class="btn small" id="inspectionBtn">⏳ Insp: 15s</button>
+    <button class="btn small" id="cancelInspectionBtn" style="display:none">✕ Cancel Insp</button>
+    <button class="btn small" id="hideTimerBtn">👁 Ẩn giờ: OFF</button>
+  </div>
+</div>
 
-        <div class="stats">
-            <div class="stat-item">
-                <div class="stat-label">Lần giải</div>
-                <div class="stat-value" id="solveCount">0</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-label">Tốt nhất</div>
-                <div class="stat-value" id="bestTime">--</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-label">Trung bình</div>
-                <div class="stat-value" id="avgTime">--</div>
-            </div>
-        </div>
+<div class="timer-display" id="timer">0.000</div>
+<div class="hint">Giữ <b>Space</b> → thả chạy → Space dừng | <b>R</b> reset | <b>S</b> scramble | <b>F</b> fullscreen</div>
 
-        <div class="history">
-            <div class="history-title">Lịch sử</div>
-            <div class="history-list" id="historyList"></div>
-        </div>
+<div class="panel">
+  <div class="stats-grid" id="statsGrid"></div>
+  <div style="margin-top:6px;text-align:center">
+    <span class="streak" id="streakDisplay">🔥 Streak: 0 ngày</span>
+    <span style="margin-left:12px;font-size:.8rem" id="goalDisplay">🎯 Goal: --</span>
+  </div>
+  <div class="heatmap" id="heatmap"></div>
+</div>
 
-        <button class="reset-btn" id="resetBtn">Xóa lịch sử</button>
-    </div>
+<canvas id="chart"></canvas>
 
-    <script>
-        (function() {
-            // ===== State =====
-            let currentPuzzle = '2x2';
-            let state = 'idle'; // idle | ready | running | stopped
-            let startTime = 0;
-            let elapsed = 0;
-            let animationId = null;
-            let holdTimer = null;
-            let isHolding = false;
-            let spaceHeld = false;
-            let holdStart = 0;
+<div class="panel">
+  <div class="row" style="margin-top:0">
+    <button class="btn small" id="undoBtn">↩ Undo</button>
+    <button class="btn small" id="clearBtn">🗑 Xóa</button>
+    <button class="btn small" id="exportBtn">⬇ Export</button>
+    <button class="btn small" id="importBtn">⬆ Import</button>
+    <button class="btn small" id="cstimerBtn">📥 csTimer</button>
+    <input type="file" id="importFile" accept=".json,.txt" hidden>
+  </div>
+  <div class="input-group">
+    <input type="number" id="manualTime" placeholder="Giây (vd: 12.34)" step="0.01">
+    <button class="btn small" id="manualAddBtn">+ Thêm tay</button>
+    <select id="solveType">
+      <option value="normal">Bình thường</option>
+      <option value="oh">Một tay (OH)</option>
+      <option value="bld">Bịt mắt (BLD)</option>
+    </select>
+  </div>
+  <div class="input-group">
+    <input type="number" id="goalInput" placeholder="Goal (số lần/ngày)" style="width:130px">
+    <button class="btn small" id="setGoalBtn">Đặt Goal</button>
+    <input type="number" id="subXInput" placeholder="Sub-X (giây)" step="0.1" style="width:100px">
+    <span style="font-size:.8rem" id="subXDisplay">Sub-X: --</span>
+  </div>
+  <div class="history" id="historyList" style="margin-top:8px"></div>
+</div>
 
-            // Lưu lịch sử theo từng puzzle
-            const history = {
-                '2x2': [],
-                '3x3': [],
-                '4x4': []
-            };
+<script>
+(function(){
+'use strict';
 
-            // ===== DOM =====
-            const timerEl = document.getElementById('timer');
-            const solveCountEl = document.getElementById('solveCount');
-            const bestTimeEl = document.getElementById('bestTime');
-            const avgTimeEl = document.getElementById('avgTime');
-            const historyListEl = document.getElementById('historyList');
-            const resetBtn = document.getElementById('resetBtn');
-            const puzzleBtns = document.querySelectorAll('.puzzle-btn');
+// ========== STATE ==========
+const STORAGE_KEY = 'rubikTimerProMax_v1';
+let db = {
+  currentPuzzle: '3x3',
+  sessions: { '2x2':[], '3x3':[], '4x4':[] },
+  inspection: true,
+  inspectionTime: 15,
+  hideTimer: false,
+  sound: true,
+  goal: 0,
+  subX: null,
+  customPuzzles: [],
+  dailyLog: {} // { '2026-12-04': count }
+};
+let state = 'idle';
+let startTime = 0, elapsed = 0, rafId = null;
+let spaceHeld = false, isHolding = false;
+let inspectionTimer = null, inspectionLeft = 0;
+let audioCtx = null;
 
-            // ===== Format =====
-            function formatTime(ms) {
-                if (ms === null || ms === undefined) return '--';
-                const totalSec = ms / 1000;
-                const min = Math.floor(totalSec / 60);
-                const sec = Math.floor(totalSec % 60);
-                const millis = Math.floor((ms % 1000));
-                if (min > 0) {
-                    return `${min}:${sec.toString().padStart(2, '0')}.${millis.toString().padStart(3, '0')}`;
-                }
-                return `${sec}.${millis.toString().padStart(3, '0')}`;
-            }
+const $ = id => document.getElementById(id);
+const timerEl = $('timer');
+const scrambleEl = $('scramble');
+const historyListEl = $('historyList');
+const statsGridEl = $('statsGrid');
+const chartCanvas = $('chart');
+const ctx = chartCanvas.getContext('2d');
+const confettiCanvas = $('confettiCanvas');
+const cctx = confettiCanvas.getContext('2d');
 
-            // ===== Timer Display =====
-            function updateDisplay() {
-                if (state === 'running') {
-                    elapsed = performance.now() - startTime;
-                    timerEl.textContent = formatTime(elapsed);
-                    animationId = requestAnimationFrame(updateDisplay);
-                }
-            }
+// ========== PERSIST ==========
+function loadDB(){
+  try{ const raw = localStorage.getItem(STORAGE_KEY); if(raw) db = Object.assign(db, JSON.parse(raw)); }catch(e){}
+  if(db.inspectionTime == null) db.inspectionTime = 15;
+}
+function saveDB(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }catch(e){} }
 
-            function setDisplay(ms) {
-                timerEl.textContent = formatTime(ms);
-            }
+// ========== AUDIO / VIBRATION ==========
+function beep(freq=800, dur=70){
+  if(!db.sound) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = freq; o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.07, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur/1000);
+    o.start(); o.stop(audioCtx.currentTime + dur/1000);
+  }catch(e){}
+}
+function vibrate(ms){ if(navigator.vibrate) navigator.vibrate(ms); }
 
-            // ===== Stats =====
-            function updateStats() {
-                const list = history[currentPuzzle];
-                solveCountEl.textContent = list.length;
+// ========== FORMAT ==========
+function fmt(ms){
+  if(ms == null) return '--';
+  const s = ms/1000, m = Math.floor(s/60), sec = Math.floor(s%60), msRem = Math.floor(ms%1000);
+  return m>0 ? `${m}:${String(sec).padStart(2,'0')}.${String(msRem).padStart(3,'0')}`
+             : `${sec}.${String(msRem).padStart(3,'0')}`;
+}
 
-                if (list.length === 0) {
-                    bestTimeEl.textContent = '--';
-                    avgTimeEl.textContent = '--';
-                    return;
-                }
+// ========== SCRAMBLE ==========
+const SCRAMBLE_CONFIG = {
+  '2x2': { moves:['R','U','F'], n:11, mods:['',"'",'2'] },
+  '3x3': { moves:['R','L','U','D','F','B'], n:20, mods:['',"'",'2'] },
+  '4x4': { moves:['R','L','U','D','F','B','Rw','Lw','Uw','Dw','Fw','Bw'], n:40, mods:['',"'",'2'] }
+};
+function getScrambleConfig(puzzle){
+  if(SCRAMBLE_CONFIG[puzzle]) return SCRAMBLE_CONFIG[puzzle];
+  const size = parseInt(puzzle) || 3;
+  if(size <= 3) return SCRAMBLE_CONFIG['3x3'];
+  return SCRAMBLE_CONFIG['4x4'];
+}
+function genScramble(puzzle){
+  const cfg = getScrambleConfig(puzzle);
+  const axes = {R:'x',L:'x',U:'y',D:'y',F:'z',B:'z',Rw:'x',Lw:'x',Uw:'y',Dw:'y',Fw:'z',Bw:'z'};
+  const out = []; let lastAxis = null, lastFace = null;
+  while(out.length < cfg.n){
+    const f = cfg.moves[Math.floor(Math.random()*cfg.moves.length)];
+    if(f === lastFace) continue;
+    if(axes[f] === lastAxis && out.length > 0) continue;
+    out.push(f + cfg.mods[Math.floor(Math.random()*cfg.mods.length)]);
+    lastFace = f; lastAxis = axes[f];
+  }
+  return out.join(' ');
+}
 
-                const best = Math.min(...list);
-                bestTimeEl.textContent = formatTime(best);
+// ========== STATS ==========
+function getTimes(){
+  return db.sessions[db.currentPuzzle].filter(t => !t.dnf).map(t => t.ms + (t.plus2?2000:0));
+}
+function calcStats(){
+  const arr = getTimes().filter(t => t!=null);
+  const solves = db.sessions[db.currentPuzzle];
+  const n = arr.length;
+  if(n===0) return {count:0,best:null,worst:null,avg:null,ao5:null,ao12:null};
+  const best = Math.min(...arr), worst = Math.max(...arr);
+  const avg = arr.reduce((a,b)=>a+b,0)/n;
+  function ao(k){
+    if(n<k) return null;
+    const slice = arr.slice(-k).sort((a,b)=>a-b);
+    const trimmed = slice.slice(1,k-1);
+    return trimmed.reduce((a,b)=>a+b,0)/trimmed.length;
+  }
+  return {count:solves.length, best, worst, avg, ao5:ao(5), ao12:ao(12)};
+}
 
-                const avg = list.reduce((a, b) => a + b, 0) / list.length;
-                avgTimeEl.textContent = formatTime(avg);
-            }
+// ========== HEATMAP (chức năng mới #6) ==========
+function renderHeatmap(){
+  const container = $('heatmap');
+  container.innerHTML = '';
+  const today = new Date();
+  for(let i=89; i>=0; i--){
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0,10);
+    const count = db.dailyLog[key] || 0;
+    const div = document.createElement('div');
+    div.className = 'heatmap-day' + (count>=1?' l1':'') + (count>=3?' l2':'') + (count>=5?' l3':'');
+    div.title = `${key}: ${count} lần`;
+    container.appendChild(div);
+  }
+}
 
-            function renderHistory() {
-                const list = history[currentPuzzle];
-                historyListEl.innerHTML = '';
-                // Hiển thị mới nhất trước
-                for (let i = list.length - 1; i >= 0; i--) {
-                    const div = document.createElement('div');
-                    div.className = 'history-item';
-                    div.innerHTML = `<span>#${i + 1}</span><span>${formatTime(list[i])}</span>`;
-                    historyListEl.appendChild(div);
-                }
-            }
+// ========== STREAK (chức năng mới #5) ==========
+function renderStreak(){
+  const today = new Date();
+  let streak = 0;
+  for(let i=0; i<365; i++){
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0,10);
+    if(db.dailyLog[key] > 0) streak++;
+    else break;
+  }
+  $('streakDisplay').textContent = `🔥 Streak: ${streak} ngày`;
+}
 
-            // ===== State Transitions =====
-            function setState(newState) {
-                state = newState;
-                timerEl.className = 'timer-display ' + 
-                    (newState === 'ready' ? 'ready' : 
-                     newState === 'running' ? 'running' : 'stopped');
-            }
+// ========== GOAL (chức năng mới #4) ==========
+function renderGoal(){
+  const today = new Date().toISOString().slice(0,10);
+  const done = db.dailyLog[today] || 0;
+  $('goalDisplay').textContent = db.goal > 0 ? `🎯 Goal: ${done}/${db.goal}` : '🎯 Goal: --';
+}
 
-            function startTimer() {
-                setState('running');
-                startTime = performance.now() - (elapsed || 0);
-                updateDisplay();
-            }
+// ========== SUB-X (chức năng mới #14) ==========
+function renderSubX(){
+  if(db.subX == null){ $('subXDisplay').textContent = 'Sub-X: --'; return; }
+  const times = getTimes();
+  const count = times.filter(t => t < db.subX * 1000).length;
+  $('subXDisplay').textContent = `Sub-${db.subX}: ${count}/${times.length}`;
+}
 
-            function stopTimer() {
-                if (animationId) {
-                    cancelAnimationFrame(animationId);
-                    animationId = null;
-                }
-                // Tính lại elapsed chính xác
-                const finalTime = performance.now() - startTime;
-                elapsed = finalTime;
-                setDisplay(finalTime);
-                setState('stopped');
+// ========== UI RENDER ==========
+function renderStats(){
+  const s = calcStats();
+  const cells = [
+    ['Lần', s.count], ['Best', s.best!=null?fmt(s.best):'--'], ['Worst', s.worst!=null?fmt(s.worst):'--'],
+    ['Avg', s.avg!=null?fmt(s.avg):'--'], ['Ao5', s.ao5!=null?fmt(s.ao5):'--'], ['Ao12', s.ao12!=null?fmt(s.ao12):'--']
+  ];
+  statsGridEl.innerHTML = cells.map(([l,v])=>`<div class="stat"><div class="stat-label">${l}</div><div class="stat-value">${v}</div></div>`).join('');
+  renderSubX(); renderGoal(); renderStreak();
+}
 
-                // Lưu kết quả
-                history[currentPuzzle].push(finalTime);
-                updateStats();
-                renderHistory();
+function renderHistory(){
+  const solves = db.sessions[db.currentPuzzle];
+  historyListEl.innerHTML = '';
+  for(let i=solves.length-1; i>=0; i--){
+    const t = solves[i];
+    let display = t.dnf ? '<span style="color:#ff5555">DNF</span>' : fmt(t.ms + (t.plus2?2000:0));
+    let badges = '';
+    if(t.type==='oh') badges += '<span class="badge badge-oh">OH</span>';
+    if(t.type==='bld') badges += '<span class="badge badge-bld">BLD</span>';
+    const div = document.createElement('div');
+    div.className = 'history-item';
+    div.innerHTML = `<span>#${i+1} ${display}${t.plus2?' <span style="color:var(--green)">+2</span>':''}${badges}</span>
+      <span><button class="penalty-btn" data-i="${i}" data-p="plus2">+2</button>
+      <button class="penalty-btn" data-i="${i}" data-p="dnf">DNF</button>
+      <button class="penalty-btn" data-i="${i}" data-p="del">✕</button></span>`;
+    historyListEl.appendChild(div);
+  }
+  historyListEl.querySelectorAll('.penalty-btn').forEach(b=>{
+    b.onclick = () => {
+      const i = +b.dataset.i, p = b.dataset.p;
+      const solves = db.sessions[db.currentPuzzle];
+      if(p==='plus2') solves[i].plus2 = !solves[i].plus2;
+      if(p==='dnf') solves[i].dnf = !solves[i].dnf;
+      if(p==='del') solves.splice(i,1);
+      saveDB(); renderHistory(); renderStats(); drawChart();
+    };
+  });
+}
 
-                // Reset elapsed sau khi lưu
-                elapsed = 0;
-            }
+// ========== CHART ==========
+function drawChart(){
+  const dpr = window.devicePixelRatio||1;
+  const w = chartCanvas.clientWidth, h = 110;
+  chartCanvas.width = w*dpr; chartCanvas.height = h*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+  const arr = getTimes();
+  if(arr.length<2){ ctx.fillStyle='#8899aa'; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText('Cần ít nhất 2 lần giải', w/2, h/2); return; }
+  const pad=16, min=Math.min(...arr), max=Math.max(...arr), range=max-min||1;
+  const xStep=(w-pad*2)/(arr.length-1);
+  ctx.strokeStyle='#e94560'; ctx.lineWidth=2; ctx.beginPath();
+  arr.forEach((v,i)=>{ const x=pad+i*xStep, y=h-pad-((v-min)/range)*(h-pad*2); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.stroke(); ctx.fillStyle='#e94560';
+  arr.forEach((v,i)=>{ const x=pad+i*xStep, y=h-pad-((v-min)/range)*(h-pad*2); ctx.beginPath(); ctx.arc(x,y,2.5,0,Math.PI*2); ctx.fill(); });
+}
 
-            function resetTimer() {
-                if (animationId) {
-                    cancelAnimationFrame(animationId);
-                    animationId = null;
-                }
-                elapsed = 0;
-                setDisplay(0);
-                setState('idle');
-            }
+// ========== CONFETTI ==========
+let confettiParticles = [], confettiAnim = null;
+function resizeConfetti(){ confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeConfetti); resizeConfetti();
+function fireConfetti(){
+  const COLORS = ['#e94560','#00ff88','#ffdd00','#ff8800','#ffffff','#00aaff'];
+  for(let i=0;i<100;i++){
+    const angle = Math.random()*Math.PI*2, speed = 3+Math.random()*9;
+    confettiParticles.push({ x: innerWidth/2, y: innerHeight/2, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed-3,
+      w: 4+Math.random()*6, h: 3+Math.random()*4, color: COLORS[Math.floor(Math.random()*COLORS.length)],
+      rot: Math.random()*Math.PI*2, spin: (Math.random()-0.5)*0.3, opacity: 1, decay: 0.006+Math.random()*0.007 });
+  }
+  if(!confettiAnim) animateConfetti();
+}
+function animateConfetti(){
+  cctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+  for(let i=confettiParticles.length-1; i>=0; i--){
+    const p = confettiParticles[i];
+    p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.vx *= 0.99; p.rot += p.spin; p.opacity -= p.decay;
+    if(p.opacity <= 0 || p.y > confettiCanvas.height+40){ confettiParticles.splice(i,1); continue; }
+    cctx.save(); cctx.globalAlpha = p.opacity; cctx.translate(p.x, p.y); cctx.rotate(p.rot);
+    cctx.fillStyle = p.color; cctx.fillRect(-p.w/2, -p.h/2, p.w, p.h); cctx.restore();
+  }
+  if(confettiParticles.length > 0) confettiAnim = requestAnimationFrame(animateConfetti);
+  else { confettiAnim = null; cctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height); }
+}
 
-            function goReady() {
-                if (state === 'running') return;
-                setState('ready');
-                setDisplay(0);
-                elapsed = 0;
-            }
+// ========== TIMER ==========
+function setState(s){
+  state = s;
+  timerEl.className = 'timer-display ' + (s==='ready'?'ready':s==='running'?'running':s==='inspection'?'inspection':'') + (db.hideTimer && s==='running'?' hidden-timer':'');
+}
+function tick(){
+  elapsed = performance.now() - startTime;
+  timerEl.textContent = db.hideTimer ? 'Solving…' : fmt(elapsed);
+  rafId = requestAnimationFrame(tick);
+}
+function startTimer(){
+  setState('running'); startTime = performance.now(); tick(); beep(600, 50); vibrate(30);
+}
+function stopTimer(){
+  if(rafId){ cancelAnimationFrame(rafId); rafId=null; }
+  const final = performance.now() - startTime;
+  elapsed = final; timerEl.textContent = fmt(final); setState('stopped');
+  beep(900, 100); vibrate(80);
 
-            // ===== Input Handling =====
-            function onSpaceDown(e) {
-                if (e.code !== 'Space') return;
-                e.preventDefault();
+  const oldBest = calcStats().best;
+  const type = $('solveType').value;
+  db.sessions[db.currentPuzzle].push({ ms: Math.round(final), plus2:false, dnf:false, type, date: new Date().toISOString().slice(0,10) });
+  const today = new Date().toISOString().slice(0,10);
+  db.dailyLog[today] = (db.dailyLog[today]||0) + 1;
 
-                if (spaceHeld) return; // tránh auto-repeat
-                spaceHeld = true;
+  const newBest = calcStats().best;
+  if(newBest != null && (oldBest == null || newBest < oldBest)){
+    fireConfetti(); beep(1200,150); setTimeout(()=>beep(1400,100),120); setTimeout(()=>beep(1600,150),240);
+  }
+  saveDB(); renderHistory(); renderStats(); renderHeatmap(); drawChart(); elapsed = 0;
+}
+function resetTimer(){
+  if(rafId){ cancelAnimationFrame(rafId); rafId=null; }
+  if(inspectionTimer){ clearInterval(inspectionTimer); inspectionTimer=null; }
+  elapsed = 0; timerEl.textContent = '0.000'; setState('idle');
+  $('cancelInspectionBtn').style.display = 'none';
+}
 
-                if (state === 'running') {
-                    // Dừng timer ngay khi nhấn space
-                    stopTimer();
-                    return;
-                }
+// ========== INSPECTION ==========
+function startInspection(){
+  inspectionLeft = db.inspectionTime;
+  timerEl.textContent = inspectionLeft; setState('inspection');
+  $('cancelInspectionBtn').style.display = 'inline-block';
+  inspectionTimer = setInterval(()=>{
+    inspectionLeft--;
+    timerEl.textContent = inspectionLeft;
+    if(inspectionLeft === 8 || inspectionLeft === 12) beep(700, 50);
+    if(inspectionLeft <= 3 && inspectionLeft > 0) beep(1000, 40);
+    if(inspectionLeft <= 0){ clearInterval(inspectionTimer); inspectionTimer=null; }
+  },1000);
+}
 
-                // Nếu đang idle hoặc stopped → chuẩn bị
-                if (state === 'idle' || state === 'stopped') {
-                    goReady();
-                    holdStart = performance.now();
-                    isHolding = true;
+// ========== INPUT ==========
+function onDown(e){
+  if(e.code==='Space'){
+    e.preventDefault();
+    if(spaceHeld) return; spaceHeld = true;
+    if(state==='running'){ stopTimer(); return; }
+    if(state==='inspection'){ clearInterval(inspectionTimer); inspectionTimer=null; $('cancelInspectionBtn').style.display='none'; startTimer(); return; }
+    if(state==='idle' || state==='stopped'){
+      if(db.inspection){ startInspection(); } else { setState('ready'); isHolding = true; }
+    }
+  }
+  if(e.code==='KeyR' && state!=='running'){ resetTimer(); }
+  if(e.code==='KeyS' && state!=='running'){ newScramble(); }
+  if(e.code==='KeyF'){ toggleFullscreen(); }
+}
+function onUp(e){
+  if(e.code==='Space'){
+    e.preventDefault(); spaceHeld = false;
+    if(state==='ready' && isHolding){ isHolding=false; startTimer(); }
+  }
+}
+document.addEventListener('keydown', onDown);
+document.addEventListener('keyup', onUp);
+window.addEventListener('blur', ()=>{ if(state==='ready') resetTimer(); spaceHeld=false; isHolding=false; });
 
-                    // Nếu giữ đủ 300ms thì giữ trạng thái ready
-                    // (không cần làm gì thêm, chỉ cần thả ra là chạy)
-                }
-            }
+timerEl.addEventListener('touchstart', e=>{
+  e.preventDefault();
+  if(state==='running'){ stopTimer(); return; }
+  if(state==='inspection'){ clearInterval(inspectionTimer); inspectionTimer=null; $('cancelInspectionBtn').style.display='none'; startTimer(); return; }
+  if(state==='idle'||state==='stopped'){ if(db.inspection) startInspection(); else { setState('ready'); isHolding=true; } }
+},{passive:false});
+timerEl.addEventListener('touchend', e=>{
+  e.preventDefault();
+  if(state==='ready'&&isHolding){ isHolding=false; startTimer(); }
+},{passive:false});
 
-            function onSpaceUp(e) {
-                if (e.code !== 'Space') return;
-                e.preventDefault();
-                spaceHeld = false;
+// ========== FULLSCREEN (chức năng mới #12) ==========
+function toggleFullscreen(){
+  document.body.classList.toggle('fullscreen');
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+}
 
-                if (state === 'ready' && isHolding) {
-                    isHolding = false;
-                    // Thả ra → bắt đầu chạy
-                    startTimer();
-                } else if (state === 'ready') {
-                    // Trường hợp đặc biệt
-                    isHolding = false;
-                    startTimer();
-                }
-            }
+// ========== PUZZLE SELECTOR + CUSTOM (chức năng mới #11) ==========
+function renderPuzzleButtons(){
+  const wrap = document.querySelector('.toolbar');
+  // Xóa custom cũ
+  wrap.querySelectorAll('.puzzle-btn').forEach(b=>{ if(!['2x2','3x3','4x4'].includes(b.dataset.puzzle)) b.remove(); });
+  // Thêm custom
+  db.customPuzzles.forEach(p=>{
+    const btn = document.createElement('button');
+    btn.className = 'btn small puzzle-btn' + (p===db.currentPuzzle?' active':'');
+    btn.dataset.puzzle = p; btn.textContent = p;
+    btn.addEventListener('click', ()=>selectPuzzle(p));
+    wrap.insertBefore(btn, $('addPuzzleBtn'));
+  });
+  document.querySelectorAll('.puzzle-btn').forEach(b=>{
+    if(['2x2','3x3','4x4'].includes(b.dataset.puzzle)){
+      b.classList.toggle('active', b.dataset.puzzle===db.currentPuzzle);
+      if(!b._bound){ b._bound = true; b.addEventListener('click', ()=>selectPuzzle(b.dataset.puzzle)); }
+    }
+  });
+}
+function selectPuzzle(p){
+  if(state==='running') return;
+  db.currentPuzzle = p;
+  if(!db.sessions[p]) db.sessions[p] = [];
+  document.querySelectorAll('.puzzle-btn').forEach(b=>b.classList.toggle('active', b.dataset.puzzle===p));
+  resetTimer(); renderStats(); renderHistory(); drawChart(); scrambleEl.textContent = 'Nhấn "Scramble" để bắt đầu'; saveDB();
+}
 
-            // Xử lý khi mất focus (tránh kẹt phím)
-            window.addEventListener('blur', () => {
-                if (state === 'ready') {
-                    resetTimer();
-                }
-                spaceHeld = false;
-                isHolding = false;
-            });
+$('addPuzzleBtn').onclick = ()=>{
+  const name = prompt('Tên puzzle mới (vd: 5x5, 6x6, 7x7):');
+  if(!name || db.sessions[name]) return;
+  db.customPuzzles.push(name); db.sessions[name] = []; saveDB(); renderPuzzleButtons(); selectPuzzle(name);
+};
 
-            // ===== Puzzle Selector =====
-            puzzleBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    if (state === 'running') return; // không đổi khi đang chạy
+// ========== SCRAMBLE BTN ==========
+function newScramble(){ scrambleEl.textContent = genScramble(db.currentPuzzle); }
+$('scrambleBtn').onclick = newScramble;
 
-                    puzzleBtns.forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    currentPuzzle = btn.dataset.puzzle;
+// ========== INSPECTION TOGGLE (chức năng mới #2) ==========
+$('inspectionBtn').onclick = ()=>{
+  const opts = [15, 12, 8, 0]; // 0 = tắt
+  const idx = opts.indexOf(db.inspectionTime);
+  db.inspectionTime = opts[(idx+1) % opts.length];
+  db.inspection = db.inspectionTime > 0;
+  $('inspectionBtn').textContent = db.inspection ? `⏳ Insp: ${db.inspectionTime}s` : '⏳ Insp: OFF';
+  saveDB();
+};
+$('cancelInspectionBtn').onclick = ()=>{ resetTimer(); };
 
-                    // Reset timer & cập nhật stats
-                    resetTimer();
-                    updateStats();
-                    renderHistory();
-                });
-            });
+// ========== HIDE TIMER (chức năng mới #1) ==========
+$('hideTimerBtn').onclick = ()=>{
+  db.hideTimer = !db.hideTimer; saveDB();
+  $('hideTimerBtn').textContent = '👁 Ẩn giờ: ' + (db.hideTimer?'ON':'OFF');
+  if(state==='running') timerEl.textContent = db.hideTimer?'Solving…':fmt(elapsed);
+};
 
-            // ===== Reset History =====
-            resetBtn.addEventListener('click', () => {
-                if (confirm(`Xóa toàn bộ lịch sử ${currentPuzzle}?`)) {
-                    history[currentPuzzle] = [];
-                    updateStats();
-                    renderHistory();
-                    resetTimer();
-                }
-            });
+// ========== MANUAL INPUT (chức năng mới #10) ==========
+$('manualAddBtn').onclick = ()=>{
+  const val = parseFloat($('manualTime').value);
+  if(isNaN(val) || val <= 0) return;
+  const ms = Math.round(val*1000);
+  const type = $('solveType').value;
+  db.sessions[db.currentPuzzle].push({ ms, plus2:false, dnf:false, type, date: new Date().toISOString().slice(0,10) });
+  const today = new Date().toISOString().slice(0,10);
+  db.dailyLog[today] = (db.dailyLog[today]||0) + 1;
+  $('manualTime').value = '';
+  saveDB(); renderHistory(); renderStats(); renderHeatmap(); drawChart();
+};
 
-            // ===== Keyboard Events =====
-            document.addEventListener('keydown', onSpaceDown);
-            document.addEventListener('keyup', onSpaceUp);
+// ========== GOAL & SUB-X ==========
+$('setGoalBtn').onclick = ()=>{
+  db.goal = parseInt($('goalInput').value) || 0; saveDB(); renderGoal();
+};
+$('subXInput').oninput = ()=>{
+  const v = parseFloat($('subXInput').value);
+  db.subX = isNaN(v) ? null : v; saveDB(); renderSubX();
+};
 
-            // Ngăn context menu khi giữ chuột phải (tránh conflict)
-            document.addEventListener('contextmenu', e => e.preventDefault());
+// ========== UNDO / CLEAR / EXPORT / IMPORT ==========
+$('undoBtn').onclick = ()=>{
+  const arr = db.sessions[db.currentPuzzle];
+  if(arr.length){ arr.pop(); saveDB(); renderHistory(); renderStats(); drawChart(); }
+};
+$('clearBtn').onclick = ()=>{
+  if(confirm('Xóa toàn bộ lịch sử ' + db.currentPuzzle + '?')){
+    db.sessions[db.currentPuzzle] = []; saveDB(); renderHistory(); renderStats(); drawChart();
+  }
+};
+$('exportBtn').onclick = ()=>{
+  const blob = new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'rubik-timer-backup.json'; a.click();
+};
+$('importBtn').onclick = ()=> $('importFile').click();
+$('importFile').onchange = (e)=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{ try{ const data = JSON.parse(r.result); if(data.sessions){ db = Object.assign(db, data); saveDB(); renderPuzzleButtons(); selectPuzzle(db.currentPuzzle); } }catch(err){ alert('File không hợp lệ'); } };
+  r.readAsText(f);
+};
 
-            // ===== Touch support (mobile) =====
-            let touchActive = false;
+// ========== csTimer IMPORT (chức năng mới #15) ==========
+$('cstimerBtn').onclick = ()=>{
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.txt,.json';
+  input.onchange = (e)=>{
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = ()=>{
+      try{
+        const text = r.result;
+        // csTimer export thường là dạng JSON array hoặc dòng thời gian
+        let times = [];
+        if(text.trim().startsWith('[')){
+          const arr = JSON.parse(text);
+          times = arr.map(x => typeof x === 'number' ? x*1000 : (x.time ? x.time*1000 : null)).filter(Boolean);
+        } else {
+          const lines = text.split('\n');
+          lines.forEach(l=>{ const v = parseFloat(l.trim()); if(!isNaN(v) && v > 0) times.push(v*1000); });
+        }
+        if(times.length === 0){ alert('Không tìm thấy dữ liệu thời gian hợp lệ'); return; }
+        const solves = db.sessions[db.currentPuzzle];
+        times.forEach(ms=> solves.push({ ms: Math.round(ms), plus2:false, dnf:false, type:'normal', date:new Date().toISOString().slice(0,10) }));
+        saveDB(); renderHistory(); renderStats(); drawChart();
+        alert(`Đã import ${times.length} lần giải từ csTimer`);
+      }catch(err){ alert('Lỗi đọc file csTimer: ' + err.message); }
+    };
+    r.readAsText(f);
+  };
+  input.click();
+};
 
-            timerEl.addEventListener('touchstart', (e) => {
-                e.preventDefault();
-                if (state === 'running') {
-                    stopTimer();
-                    return;
-                }
-                if (state === 'idle' || state === 'stopped') {
-                    goReady();
-                    touchActive = true;
-                }
-            }, { passive: false });
+// ========== INIT ==========
+loadDB();
+renderPuzzleButtons();
+$('inspectionBtn').textContent = db.inspection ? `⏳ Insp: ${db.inspectionTime}s` : '⏳ Insp: OFF';
+$('hideTimerBtn').textContent = '👁 Ẩn giờ: ' + (db.hideTimer?'ON':'OFF');
+if(db.goal) $('goalInput').value = db.goal;
+if(db.subX != null) $('subXInput').value = db.subX;
+renderStats(); renderHistory(); drawChart(); renderHeatmap();
+window.addEventListener('resize', drawChart);
+document.body.setAttribute('tabindex','-1'); document.body.focus();
 
-            timerEl.addEventListener('touchend', (e) => {
-                e.preventDefault();
-                if (state === 'ready' && touchActive) {
-                    touchActive = false;
-                    startTimer();
-                }
-            }, { passive: false });
-
-            // ===== Init =====
-            setDisplay(0);
-            updateStats();
-            renderHistory();
-
-            // Focus vào body để nhận key event ngay
-            document.body.setAttribute('tabindex', '-1');
-            document.body.focus();
-        })();
-    </script>
+})();
+</script>
 </body>
 </html>
